@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 
 class AuthController extends Controller
@@ -60,6 +61,51 @@ class AuthController extends Controller
         Auth::login(User::create($d + ['role' => 'pelanggan']));
 
         return redirect('/');
+    }
+
+    // Menampilkan halaman profile
+    function profile()
+    {
+        return view('pelanggan.profile');
+    }
+
+    // Memperbarui informasi profile
+    function updateProfile(Request $r)
+    {
+        $user = Auth::user();
+
+        $d = $r->validate([
+            'name' => 'required|max:100|unique:users,name,' . $user->id,
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'no_ponsel' => 'required|max:20',
+            'alamat' => 'required|max:255'
+        ]);
+
+        $user->update($d);
+
+        return back()->with('ok', 'Profil berhasil diperbarui.');
+    }
+
+    // Mengubah password
+    function updatePassword(Request $r)
+    {
+        $r->validate([
+            'password_lama' => 'required',
+            'password_baru' => 'required|min:6|confirmed'
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check($r->password_lama, $user->password)) {
+            return back()->withErrors([
+                'password_lama' => 'Password lama tidak sesuai.'
+            ]);
+        }
+
+        $user->password = Hash::make($r->password_baru);
+        $user->save();
+
+        return back()->with('ok', 'Password berhasil diubah.');
     }
 
     function logout(Request $r)

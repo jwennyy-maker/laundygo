@@ -9,12 +9,18 @@ Route::middleware('guest')->group(function () {
   Route::get('/register', [AuthController::class, 'registerForm']);
   Route::post('/register', [AuthController::class, 'register']);
 });
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
-Route::middleware(['auth', RoleMiddleware::class . ':pelanggan'])->prefix('pelanggan')->group(function () {
-  Route::get('/', [PelangganController::class, 'index']);
-  Route::post('/pesanan', [PelangganController::class, 'store']);
-  Route::get('/pesanan/{pesanan}', [PelangganController::class, 'show']);
-  Route::post('/pesanan/{pesanan}/bayar', [PelangganController::class, 'bayar']);
+Route::middleware(['auth', RoleMiddleware::class . ':pelanggan'])
+    ->prefix('pelanggan')->group(function () {
+
+    Route::get('/', [PelangganController::class, 'index']);
+    Route::post('/pesanan', [PelangganController::class, 'store']);
+    Route::get('/pesanan/{pesanan}', [PelangganController::class, 'show']);
+    Route::post('/pesanan/{pesanan}/bayar', [PelangganController::class, 'bayar']);
+
+    // Profile pelanggan
+    Route::get('/profile', [AuthController::class, 'profile']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/profile/password', [AuthController::class, 'updatePassword']);
 });
 Route::middleware(['auth', RoleMiddleware::class . ':admin'])->prefix('admin')->group(function () {
   Route::get('/', [AdminController::class, 'index']);
@@ -27,3 +33,5 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])->prefix('admin')->
   Route::post('/pesanan/{pesanan}/status', [AdminController::class, 'status']);
   Route::post('/pembayaran/{pembayaran}', [AdminController::class, 'verifikasi']);
 });
+// Logout route
+  Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
